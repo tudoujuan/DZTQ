@@ -404,37 +404,52 @@
     <script>
         class FingertipBallGame {
             constructor() {
-                this.canvas = document.getElementById('gameCanvas');
-                this.ctx = this.canvas.getContext('2d');
-                this.container = document.getElementById('gameContainer');
-                
-                this.resize();
-                window.addEventListener('resize', () => this.resize());
-                
-                this.gameState = 'menu';
-                this.currentLevel = 1;
-                this.maxLevel = 10;
-                this.shots = 0;
-                this.maxShots = 3;
-                this.score = 0;
-                this.levelProgress = this.loadProgress();
-                
-                this.ball = null;
-                this.launcher = null;
-                this.targets = [];
-                this.obstacles = [];
-                this.particles = [];
-                this.walls = [];
-                
-                this.isDragging = false;
-                this.dragStart = { x: 0, y: 0 };
-                this.dragEnd = { x: 0, y: 0 };
-                this.power = 0;
-                this.maxPower = 20;
-                
-                this.initEventListeners();
-                this.initUI();
-                this.animate();
+                try {
+                    console.log('Initializing FingertipBallGame...');
+                    
+                    this.canvas = document.getElementById('gameCanvas');
+                    this.ctx = this.canvas.getContext('2d');
+                    this.container = document.getElementById('gameContainer');
+                    
+                    if (!this.canvas || !this.ctx || !this.container) {
+                        console.error('Required DOM elements not found');
+                        return;
+                    }
+                    
+                    console.log('DOM elements found successfully');
+                    
+                    this.resize();
+                    window.addEventListener('resize', () => this.resize());
+                    
+                    this.gameState = 'menu';
+                    this.currentLevel = 1;
+                    this.maxLevel = 10;
+                    this.shots = 0;
+                    this.maxShots = 3;
+                    this.score = 0;
+                    this.levelProgress = this.loadProgress();
+                    
+                    this.ball = null;
+                    this.launcher = null;
+                    this.targets = [];
+                    this.obstacles = [];
+                    this.particles = [];
+                    this.walls = [];
+                    
+                    this.isDragging = false;
+                    this.dragStart = { x: 0, y: 0 };
+                    this.dragEnd = { x: 0, y: 0 };
+                    this.power = 0;
+                    this.maxPower = 20;
+                    
+                    this.initEventListeners();
+                    this.initUI();
+                    this.animate();
+                    
+                    console.log('FingertipBallGame initialized successfully');
+                } catch (e) {
+                    console.error('Error initializing FingertipBallGame:', e);
+                }
             }
             
             resize() {
@@ -515,10 +530,6 @@
             }
             
             loadProgress() {
-                const saved = localStorage.getItem('fingertipBallProgress');
-                if (saved) {
-                    return JSON.parse(saved);
-                }
                 const progress = {};
                 for (let i = 1; i <= this.maxLevel; i++) {
                     progress[i] = {
@@ -527,6 +538,29 @@
                         bestShots: Infinity
                     };
                 }
+                
+                try {
+                    const saved = localStorage.getItem('fingertipBallProgress');
+                    if (saved) {
+                        const savedProgress = JSON.parse(saved);
+                        for (let i = 1; i <= this.maxLevel; i++) {
+                            if (savedProgress[i]) {
+                                if (typeof savedProgress[i].unlocked !== 'undefined') {
+                                    progress[i].unlocked = savedProgress[i].unlocked;
+                                }
+                                if (typeof savedProgress[i].stars !== 'undefined') {
+                                    progress[i].stars = savedProgress[i].stars;
+                                }
+                                if (typeof savedProgress[i].bestShots !== 'undefined') {
+                                    progress[i].bestShots = savedProgress[i].bestShots;
+                                }
+                            }
+                        }
+                    }
+                } catch (e) {
+                    console.warn('Failed to load progress:', e);
+                }
+                
                 return progress;
             }
             
@@ -549,59 +583,91 @@
             }
             
             renderLevelGrid() {
-                const grid = document.getElementById('levelGrid');
-                grid.innerHTML = '';
-                
-                for (let i = 1; i <= this.maxLevel; i++) {
-                    const btn = document.createElement('button');
-                    btn.className = 'level-btn';
+                try {
+                    const grid = document.getElementById('levelGrid');
+                    grid.innerHTML = '';
                     
-                    const progress = this.levelProgress[i];
-                    
-                    if (progress.unlocked) {
-                        btn.classList.add('unlocked');
-                        btn.innerHTML = `
-                            <span>${i}</span>
-                            <div class="mini-stars">
-                                <span class="mini-star ${progress.stars >= 1 ? 'earned' : ''}">★</span>
-                                <span class="mini-star ${progress.stars >= 2 ? 'earned' : ''}">★</span>
-                                <span class="mini-star ${progress.stars >= 3 ? 'earned' : ''}">★</span>
-                            </div>
-                        `;
-                        btn.addEventListener('click', () => this.startGame(i));
-                    } else {
-                        btn.classList.add('locked');
-                        btn.innerHTML = '<span class="lock-icon">🔒</span>';
+                    for (let i = 1; i <= this.maxLevel; i++) {
+                        const btn = document.createElement('button');
+                        btn.className = 'level-btn';
+                        
+                        const progress = this.levelProgress[i] || {
+                            unlocked: i === 1,
+                            stars: 0,
+                            bestShots: Infinity
+                        };
+                        
+                        if (progress.unlocked) {
+                            btn.classList.add('unlocked');
+                            const stars = progress.stars || 0;
+                            btn.innerHTML = `
+                                <span>${i}</span>
+                                <div class="mini-stars">
+                                    <span class="mini-star ${stars >= 1 ? 'earned' : ''}">★</span>
+                                    <span class="mini-star ${stars >= 2 ? 'earned' : ''}">★</span>
+                                    <span class="mini-star ${stars >= 3 ? 'earned' : ''}">★</span>
+                                </div>
+                            `;
+                            btn.addEventListener('click', () => {
+                                try {
+                                    this.startGame(i);
+                                } catch (e) {
+                                    console.error('Error starting game:', e);
+                                }
+                            });
+                        } else {
+                            btn.classList.add('locked');
+                            btn.innerHTML = '<span class="lock-icon">🔒</span>';
+                        }
+                        
+                        grid.appendChild(btn);
                     }
-                    
-                    grid.appendChild(btn);
+                } catch (e) {
+                    console.error('Error rendering level grid:', e);
                 }
             }
             
             startGame(level) {
-                this.currentLevel = level;
-                this.shots = 0;
-                this.gameState = 'aiming';
-                
-                document.getElementById('menuScreen').classList.add('screen-hidden');
-                document.getElementById('levelSelectScreen').classList.add('screen-hidden');
-                document.getElementById('gameOverScreen').classList.add('screen-hidden');
-                document.getElementById('powerIndicator').classList.remove('screen-hidden');
-                
-                this.initLevel(level);
-                this.updateUI();
+                try {
+                    console.log('Starting game at level:', level);
+                    this.currentLevel = level;
+                    this.shots = 0;
+                    this.gameState = 'aiming';
+                    
+                    const menuScreen = document.getElementById('menuScreen');
+                    const levelSelectScreen = document.getElementById('levelSelectScreen');
+                    const gameOverScreen = document.getElementById('gameOverScreen');
+                    const powerIndicator = document.getElementById('powerIndicator');
+                    
+                    if (menuScreen) menuScreen.classList.add('screen-hidden');
+                    if (levelSelectScreen) levelSelectScreen.classList.add('screen-hidden');
+                    if (gameOverScreen) gameOverScreen.classList.add('screen-hidden');
+                    if (powerIndicator) powerIndicator.classList.remove('screen-hidden');
+                    
+                    this.initLevel(level);
+                    this.updateUI();
+                    console.log('Game started successfully');
+                } catch (e) {
+                    console.error('Error in startGame:', e);
+                }
             }
             
             initLevel(level) {
-                this.targets = [];
-                this.obstacles = [];
-                this.particles = [];
-                this.walls = [];
-                
-                const levels = this.getLevelData();
-                const levelData = levels[level - 1];
-                
-                this.maxShots = levelData.maxShots;
+                try {
+                    this.targets = [];
+                    this.obstacles = [];
+                    this.particles = [];
+                    this.walls = [];
+                    
+                    const levels = this.getLevelData();
+                    const levelData = levels[level - 1];
+                    
+                    if (!levelData) {
+                        console.error('Level data not found for level:', level);
+                        return;
+                    }
+                    
+                    this.maxShots = levelData.maxShots;
                 
                 this.launcher = {
                     x: levelData.launcher.x * this.width,
@@ -646,6 +712,9 @@
                     { x: 0, y: 0, width: 10, height: this.height, type: 'left' },
                     { x: this.width - 10, y: 0, width: 10, height: this.height, type: 'right' }
                 ];
+                } catch (e) {
+                    console.error('Error in initLevel:', e);
+                }
             }
             
             getLevelData() {
@@ -1570,12 +1639,17 @@
             }
             
             animate() {
-                this.update();
-                this.render();
+                try {
+                    this.update();
+                    this.render();
+                } catch (e) {
+                    console.error('Error in game loop:', e);
+                }
                 requestAnimationFrame(() => this.animate());
             }
         }
         
         window.addEventListener('load', () => {
+            console.log('Window loaded, initializing game...');
             new FingertipBallGame();
         });
