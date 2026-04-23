@@ -485,39 +485,109 @@
             }
             
             initUI() {
-                document.getElementById('startGameBtn').addEventListener('click', () => {
-                    this.startGame(this.getFirstUnlockedLevel());
-                });
+                console.log('Initializing UI event listeners...');
                 
-                document.getElementById('selectLevelBtn').addEventListener('click', () => {
-                    this.showLevelSelect();
-                });
+                const startGameBtn = document.getElementById('startGameBtn');
+                const selectLevelBtn = document.getElementById('selectLevelBtn');
+                const backToMenuBtn = document.getElementById('backToMenuBtn');
+                const nextLevelBtn = document.getElementById('nextLevelBtn');
+                const retryBtn = document.getElementById('retryBtn');
+                const menuBtn = document.getElementById('menuBtn');
+                const pauseBtn = document.getElementById('pauseBtn');
                 
-                document.getElementById('backToMenuBtn').addEventListener('click', () => {
-                    this.showMenu();
-                });
+                console.log('startGameBtn:', startGameBtn);
+                console.log('selectLevelBtn:', selectLevelBtn);
                 
-                document.getElementById('nextLevelBtn').addEventListener('click', () => {
-                    if (this.currentLevel < this.maxLevel) {
-                        this.startGame(this.currentLevel + 1);
-                    } else {
-                        this.showMenu();
-                    }
-                });
+                if (startGameBtn) {
+                    startGameBtn.addEventListener('click', () => {
+                        console.log('startGameBtn clicked!');
+                        try {
+                            this.startGame(this.getFirstUnlockedLevel());
+                        } catch (e) {
+                            console.error('Error in startGameBtn click:', e);
+                        }
+                    });
+                    console.log('startGameBtn event listener added');
+                } else {
+                    console.error('startGameBtn not found!');
+                }
                 
-                document.getElementById('retryBtn').addEventListener('click', () => {
-                    this.startGame(this.currentLevel);
-                });
+                if (selectLevelBtn) {
+                    selectLevelBtn.addEventListener('click', () => {
+                        console.log('selectLevelBtn clicked!');
+                        try {
+                            this.showLevelSelect();
+                        } catch (e) {
+                            console.error('Error in selectLevelBtn click:', e);
+                        }
+                    });
+                    console.log('selectLevelBtn event listener added');
+                } else {
+                    console.error('selectLevelBtn not found!');
+                }
                 
-                document.getElementById('menuBtn').addEventListener('click', () => {
-                    this.showMenu();
-                });
+                if (backToMenuBtn) {
+                    backToMenuBtn.addEventListener('click', () => {
+                        console.log('backToMenuBtn clicked!');
+                        try {
+                            this.showMenu();
+                        } catch (e) {
+                            console.error('Error in backToMenuBtn click:', e);
+                        }
+                    });
+                }
                 
-                document.getElementById('pauseBtn').addEventListener('click', () => {
-                    if (this.gameState === 'playing' || this.gameState === 'aiming') {
-                        this.showMenu();
-                    }
-                });
+                if (nextLevelBtn) {
+                    nextLevelBtn.addEventListener('click', () => {
+                        console.log('nextLevelBtn clicked!');
+                        try {
+                            if (this.currentLevel < this.maxLevel) {
+                                this.startGame(this.currentLevel + 1);
+                            } else {
+                                this.showMenu();
+                            }
+                        } catch (e) {
+                            console.error('Error in nextLevelBtn click:', e);
+                        }
+                    });
+                }
+                
+                if (retryBtn) {
+                    retryBtn.addEventListener('click', () => {
+                        console.log('retryBtn clicked!');
+                        try {
+                            this.startGame(this.currentLevel);
+                        } catch (e) {
+                            console.error('Error in retryBtn click:', e);
+                        }
+                    });
+                }
+                
+                if (menuBtn) {
+                    menuBtn.addEventListener('click', () => {
+                        console.log('menuBtn clicked!');
+                        try {
+                            this.showMenu();
+                        } catch (e) {
+                            console.error('Error in menuBtn click:', e);
+                        }
+                    });
+                }
+                
+                if (pauseBtn) {
+                    pauseBtn.addEventListener('click', () => {
+                        console.log('pauseBtn clicked!');
+                        try {
+                            if (this.gameState === 'playing' || this.gameState === 'aiming') {
+                                this.showMenu();
+                            }
+                        } catch (e) {
+                            console.error('Error in pauseBtn click:', e);
+                        }
+                    });
+                }
+                
+                console.log('UI event listeners initialized');
             }
             
             getFirstUnlockedLevel() {
@@ -1649,7 +1719,55 @@
             }
         }
         
+        console.log('Script loaded, game.js executing...');
+        
+        // 确保 #menuScreen 在最上层
+        const style = document.createElement('style');
+        style.textContent = `
+            #menuScreen, #levelSelectScreen, #gameOverScreen {
+                z-index: 9999 !important;
+            }
+            #menuScreen .btn, #levelSelectScreen .btn, #gameOverScreen .btn {
+                pointer-events: auto !important;
+                cursor: pointer !important;
+                z-index: 10000 !important;
+                position: relative;
+            }
+        `;
+        document.head.appendChild(style);
+        
         window.addEventListener('load', () => {
             console.log('Window loaded, initializing game...');
+            
+            // 添加全局点击事件监听器用于调试
+            document.addEventListener('click', (e) => {
+                console.log('Global click event - Target:', e.target, 'ID:', e.target.id, 'Class:', e.target.className);
+                console.log('Click event bubbled to document');
+            });
+            
+            // 测试按钮是否存在
+            console.log('Checking buttons before game init:');
+            const startBtn = document.getElementById('startGameBtn');
+            const selectBtn = document.getElementById('selectLevelBtn');
+            console.log('startGameBtn:', startBtn);
+            console.log('selectLevelBtn:', selectBtn);
+            
+            // 直接在按钮上添加测试点击事件
+            if (startBtn) {
+                startBtn.addEventListener('click', () => {
+                    console.log('DIRECT CLICK: startGameBtn clicked!');
+                    alert('开始游戏按钮被点击了！');
+                });
+                console.log('Direct click listener added to startGameBtn');
+            }
+            
+            if (selectBtn) {
+                selectBtn.addEventListener('click', () => {
+                    console.log('DIRECT CLICK: selectLevelBtn clicked!');
+                    alert('选择关卡按钮被点击了！');
+                });
+                console.log('Direct click listener added to selectLevelBtn');
+            }
+            
             new FingertipBallGame();
         });
